@@ -76,7 +76,8 @@ public class OPSHandler30 extends OPSHandler
       AggregateVocab.of(AltStylesheetVocab.VOCAB, new UncheckedVocab("", "")));
   private static Map<String, Vocab> KNOWN_VOCAB_URIS = ImmutableMap.of(MagazineNavigationVocab.URI,
       MagazineNavigationVocab.VOCAB, ForeignVocabs.PRISM_URI, ForeignVocabs.PRISM_VOCAB);
-  private static Set<String> DEFAULT_VOCAB_URIS = ImmutableSet.of(StructureVocab.URI);
+  private static Set<String> DEFAULT_VOCAB_URIS = ImmutableSet.of(StructureVocab.URI,
+      StructureVocab.URI_34);
 
   private static final Splitter TOKENIZER = Splitter.onPattern("\\s+").omitEmptyStrings();
 
