@@ -771,6 +771,18 @@ Feature: EPUB 3 — Content Documents — XHTML
     When checking document 'rdfa-valid.xhtml'
     Then no errors or warnings are reported
 
+  @spec @xref:sec-xhtml-rdfa
+  Scenario: Allow one or more spaces after the colon in RDFa prefix declarations
+    When checking EPUB 'rdfa-prefix-spaces-valid'
+    Then no errors or warnings are reported
+
+  @spec @xref:sec-xhtml-rdfa
+  Scenario: Reject a tab in place of the required space in an RDFa prefix declaration
+    When checking document 'rdfa-prefix-tab-error.xhtml'
+    Then the following errors are reported:
+      | RSC-005 | value of attribute "prefix" is invalid |
+    But no other errors or warnings are reported
+
   #### 7.1.3.3 Internationalization tag set (ITS)
 
   @spec @xref:sec-xhtml-its
