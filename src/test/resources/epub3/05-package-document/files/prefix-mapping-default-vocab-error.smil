@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<smil xmlns="http://www.w3.org/ns/SMIL" xmlns:epub="http://www.idpf.org/2007/ops"
+    epub:prefix="s: http://idpf.org/epub/vocab/structure/#" version="3.0">
+    <!--`epub:prefix` declares a prefix for the default vocabulary, which is disallowed-->
+    <body epub:type="s:chapter">
+        <par id="par1">
+            <text src="chapter1.xhtml#text1"/>
+            <audio src="chapter1.mp3" clipBegin="0s" clipEnd="10s"/>
+        </par>
+    </body>
+</smil>

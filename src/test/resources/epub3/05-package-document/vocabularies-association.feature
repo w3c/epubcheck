@@ -23,10 +23,18 @@ Feature: EPUB 3 — Vocabulary association mechanisms
 			And no other errors or warnings are reported
 
 		@spec @xref:sec-default-vocab
-		Example: Report `prefix` re-mapping default vocabularies in XHTML
-			When checking file 'prefix-mapping-default-vocabs-error.opf'
-			Then error OPF-007b is reported 4 times (once for each default vocabulary)
-			And no errors or warnings are reported
+		Example: Report `epub:prefix` re-mapping the default vocabulary in XHTML
+			When checking file 'prefix-mapping-default-vocab-error.xhtml'
+			Then error OPF-007b is reported
+			And error OPF-028 is reported (the prefix is not declared for `epub:type` usage)
+			And no other errors or warnings are reported
+
+		@spec @xref:sec-default-vocab
+		Example: Report `epub:prefix` re-mapping the default vocabulary in media overlays
+			When checking file 'prefix-mapping-default-vocab-error.smil'
+			Then error OPF-007b is reported
+			And error OPF-028 is reported (the prefix is not declared for `epub:type` usage)
+			And no other errors or warnings are reported
 
 
 	## 5.3.4 The prefix attribute

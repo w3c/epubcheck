@@ -34,7 +34,8 @@ public class OverlayHandler extends XMLHandler
   private static Map<String, Vocab> RESERVED_VOCABS = ImmutableMap.<String, Vocab> of("",
       AggregateVocab.of(StructureVocab.VOCAB, StructureVocab.UNCHECKED_VOCAB));
   private static Map<String, Vocab> KNOWN_VOCAB_URIS = ImmutableMap.of();
-  private static Set<String> DEFAULT_VOCAB_URIS = ImmutableSet.of(StructureVocab.URI);
+  private static Set<String> DEFAULT_VOCAB_URIS = ImmutableSet.of(StructureVocab.URI,
+      StructureVocab.URI_34);
 
   private Map<String, Vocab> vocabs = RESERVED_VOCABS;
 

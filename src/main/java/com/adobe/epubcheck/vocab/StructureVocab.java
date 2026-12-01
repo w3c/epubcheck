@@ -10,6 +10,7 @@ public final class StructureVocab
 {
 
   public static final String URI = "http://www.idpf.org/epub/vocab/structure/#";
+  public static final String URI_34 = "http://idpf.org/epub/vocab/structure/#";
   public static final EnumVocab<EPUB_TYPES> VOCAB = new EnumVocab<EPUB_TYPES>(EPUB_TYPES.class,
       URI);
   public static final Vocab UNCHECKED_VOCAB = new UncheckedVocab(URI, "");
