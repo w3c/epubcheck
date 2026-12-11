@@ -319,7 +319,7 @@ public class EpubChecker
     {
       if (expanded)
       {
-        // check existance of path (fix #525)
+        // check existence of path (fix #525)
         File f = new File(path);
         if (!f.exists())
         {
