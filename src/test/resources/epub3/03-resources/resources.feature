@@ -102,6 +102,10 @@ Feature: EPUB 3 — Publication Resources
     When checking EPUB 'resources-cmt-image-jpg-not-corrupt-valid'
     Then no errors or warnings are reported
 
+  Scenario: Verify that a JPEG image with no file extension is not corrupt (issue 1793)
+    When checking EPUB 'resources-cmt-image-jpg-no-extension-valid'
+    Then no errors or warnings are reported
+
   Scenario: Report a corrupt image
     When checking EPUB 'resources-cmt-image-corrupt-error'
     Then error MED-004 is reported

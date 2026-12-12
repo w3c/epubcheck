@@ -89,13 +89,11 @@ public class BitmapChecker extends PublicationResourceChecker
     OCFContainer container = context.container.get();
     URL imgURL = context.url;
     //FIXME 2022 move extension extraction to URL utils
+    // A missing extension is not an error: the format is recognised from
+    // the image bytes below, and a file with no extension can be a valid
+    // image.
     int pos = imgURL.path().lastIndexOf(".");
-    if (pos == -1)
-    {
-      throw new IOException("No extension for file: " + imgURL);
-    }
-
-    String suffix = imgURL.path().substring(pos + 1);
+    String suffix = pos == -1 ? "" : imgURL.path().substring(pos + 1);
     File tempFile = null;
     if ("svg".compareToIgnoreCase(suffix) == 0)
     {
@@ -115,11 +113,13 @@ public class BitmapChecker extends PublicationResourceChecker
     String formatFromInputStream = null;
     String formatFromSuffix = null;
     ImageReader reader = null;
+    ImageReader readerFromInputStream = null;
     ImageInputStream imageInputStream = ImageIO.createImageInputStream(tempFile);
     Iterator<ImageReader> imageReaderIteratorFromInputStream = ImageIO.getImageReaders(imageInputStream);
     while (imageReaderIteratorFromInputStream.hasNext()) {
       ImageReader imageReaderFromInputStream = imageReaderIteratorFromInputStream.next();
       formatFromInputStream = imageReaderFromInputStream.getFormatName();
+      readerFromInputStream = imageReaderFromInputStream;
         
       Iterator<ImageReader> imageReaderIteratorFromSuffix = ImageIO.getImageReadersBySuffix(suffix);
         while (imageReaderIteratorFromSuffix.hasNext()) {
@@ -134,6 +134,14 @@ public class BitmapChecker extends PublicationResourceChecker
 
 
 
+    if (formatFromSuffix == null && formatFromInputStream != null)
+    {
+      // The file name has no extension, or one no reader recognises, but
+      // the image bytes were recognised: read the dimensions from that
+      // format instead of reporting the image as corrupted (PKG-021).
+      formatFromSuffix = formatFromInputStream;
+      reader = readerFromInputStream;
+    }
     if (formatFromSuffix != null && formatFromSuffix.equals(formatFromInputStream)) {
       // file format and file extension matches; read image file
 
@@ -202,12 +210,10 @@ public class BitmapChecker extends PublicationResourceChecker
     InputStream is = null;
     try
     {
+      // A missing extension is not an error; use a generic suffix so the
+      // temp file can still be created (the format comes from the bytes).
       int pos = imageURL.path().lastIndexOf(".");
-      if (pos == -1)
-      {
-        throw new IOException("No extension for file: " + imageURL);
-      }
-      String suffix = imageURL.path().substring(pos);
+      String suffix = pos == -1 ? ".tmp" : imageURL.path().substring(pos);
       String prefix = "img";
 
       file = File.createTempFile(prefix, suffix);
