@@ -158,6 +158,13 @@ Feature: EPUB 3 — Content Documents — XHTML
     When checking document 'aria-roles-img-valid.xhtml'
     Then no errors or warnings are reported
 
+  Scenario: Report the doc-footnote role on direct list items of implicit and explicit unordered lists
+    When checking document 'aria-role-doc-footnote-ul-error.xhtml'
+    Then the following errors are reported:
+      | RSC-005 | The "doc-footnote" role is not allowed on a list item |
+      | RSC-005 | The "doc-footnote" role is not allowed on a list item |
+    And no other errors or warnings are reported
+
   Scenario: Report deprecated DPUB-ARIA roles on `li`
     When checking document 'aria-roles-li-deprecated-warning.xhtml'
     Then following warnings are reported:
