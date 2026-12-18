@@ -247,54 +247,77 @@ public class CssGrammar
     }
 
     /**
-     * The URI string itself (leading/trailing whitespace+quotes stripped, url function removed)
+     * The URI value, with CSS escapes decoded and the url() wrapper removed.
      */
     public String toUriString()
     {
-      StringBuilder builder = new StringBuilder();
-      boolean inStart = false;
-
-      for (int i = 0; i < value.length(); i++)
+      int start = 4; // after url(
+      int end = value.length() - 1; // before )
+      while (start < end && CssScanner.WHITESPACE.matches(value.charAt(start)))
       {
-        if (i > 3 && i < value.length() - 1)
+        start++;
+      }
+      boolean quoted = start < end && CssScanner.QUOTES.matches(value.charAt(start));
+      if (quoted)
+      {
+        char quote = value.charAt(start++);
+        while (start < end && CssScanner.WHITESPACE.matches(value.charAt(end - 1)))
         {
-          char ch = value.charAt(i);
-          if (CssScanner.QUOTES.matches(ch)
-              || CssScanner.WHITESPACE.matches(ch))
+          end--;
+        }
+        if (start < end && value.charAt(end - 1) == quote)
+        {
+          end--;
+        }
+      }
+
+      StringBuilder uri = new StringBuilder();
+      int contentEnd = 0;
+      for (int i = start; i < end;)
+      {
+        char ch = value.charAt(i++);
+        if (ch == '\\' && i < end)
+        {
+          ch = value.charAt(i++);
+          if (quoted && (ch == '\n' || ch == '\r' || ch == '\f'))
           {
-            if (inStart)
+            // A quoted string's escaped newline contributes no character.
+            if (ch == '\r' && i < end && value.charAt(i) == '\n')
             {
-              builder.append(ch);
+              i++;
             }
+            continue;
+          }
+          if (CssScanner.HEXCHAR.matches(ch))
+          {
+            int hexEnd = CssEscape.endOfHexDigits(value, i - 1, end);
+            int codePoint = Integer.parseInt(value.substring(i - 1, hexEnd), 16);
+            i = CssEscape.afterHexTerminator(value, hexEnd, end);
+            uri.appendCodePoint(codePoint == 0 || !Character.isValidCodePoint(codePoint)
+                || (codePoint >= Character.MIN_SURROGATE && codePoint <= Character.MAX_SURROGATE)
+                ? 0xFFFD : codePoint);
           }
           else
           {
-            inStart = true;
-            builder.append(ch);
+            uri.append(ch);
           }
         }
-      }
-
-      while (true)
-      {
-        if (builder.length() == 0)
+        else if (CssScanner.WHITESPACE.matches(ch))
         {
-          break;
-        }
-        int index = builder.length() - 1;
-        char ch = builder.charAt(index);
-        if (CssScanner.QUOTES.matches(ch)
-            || CssScanner.WHITESPACE.matches(ch))
-        {
-          builder.deleteCharAt(index);
+          // Preserve the existing trimming of literal, but not escaped, whitespace.
+          if (uri.length() != 0)
+          {
+            uri.append(ch);
+          }
+          continue;
         }
         else
         {
-          break;
+          uri.append(ch);
         }
+        contentEnd = uri.length();
       }
-
-      return builder.toString();
+      return uri.substring(0, contentEnd);
     }
   }
 

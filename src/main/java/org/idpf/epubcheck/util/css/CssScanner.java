@@ -260,7 +260,7 @@ final class CssScanner
     else if (QUOTES.matches((char) uristart))
     {
       builder.append('\'');
-      _string();
+      _string(true);
       builder.append('\'');
 
       if (debug && builder.errors.size() < 1)
@@ -275,30 +275,37 @@ final class CssScanner
     }
     else
     {
-      // unquoted uri
-      builder.append(uristart);
-      if (debug)
-      {
-        checkArgument(NOT_WHITESPACE.matches((char) reader.curChar));
-      }
+      // Keep the spelling for CSS serialization, but don't let an escaped ')' close the URL.
       StringBuilder buf = new StringBuilder();
-      while (true)
+      int contentEnd = 0;
+      int ch = uristart;
+      while (ch != ')')
       {
+        buf.append((char) ch);
+        if (ch == '\\' && reader.peek() != -1)
+        {
+          if (isNewLine(reader.peek(2)) != 0)
+          {
+            builder.error(SCANNER_ILLEGAL_CHAR, reader, "NEWLINE", Type.URI.name());
+          }
+          buf.append((char) reader.next());
+          contentEnd = buf.length();
+        }
+        else if (!WHITESPACE.matches((char) ch))
+        {
+          contentEnd = buf.length();
+        }
+
         CssReader.Mark mark = reader.mark();
-        int ch = reader.next();
+        ch = reader.next();
         if (ch == -1)
         {
           builder.error(SCANNER_PREMATURE_EOF, reader);
           reader.unread(ch, mark);
           break;
         }
-        else if (ch == ')')
-        {
-          break;
-        }
-        buf.append((char) ch);
       }
-      builder.append(WHITESPACE.trimTrailingFrom(buf.toString()));
+      builder.append(buf.subSequence(0, contentEnd));
     }
     builder.append(')');
     builder.type = Type.URI;
@@ -316,6 +323,12 @@ final class CssScanner
   private void _string() throws
       IOException,
       CssException
+  {
+
+    _string(false);
+  }
+
+  private void _string(boolean inUrl) throws IOException, CssException
   {
 
     if (debug)
@@ -354,14 +367,33 @@ final class CssScanner
         int nl = isNewLine(peek);
         if (nl > 0)
         {
-          // in strings, ignore backslash followed by a literal
-          // newline
-          reader.forward(nl);
+          if (inUrl)
+          {
+            // Keep the boundary between a preceding hex escape and subsequent text.
+            builder.append(ch).append(reader.collect(nl));
+          }
+          else
+          {
+            reader.forward(nl);
+          }
           continue;
         }
-
+        if (inUrl && peek[0] != -1)
+        {
+          // Keep the whole escape verbatim, including a hex escape's optional newline.
+          builder.append(ch);
+          if (HEXCHAR.matches((char) peek[0]))
+          {
+            builder.append(reader.collect(CssEscape.urlHexEscapeLength(reader)));
+          }
+          else
+          {
+            builder.append(reader.next());
+          }
+          continue;
+        }
       }
-      else if (ch == quoteType && reader.prevChar != '\\')
+      else if (ch == quoteType && (inUrl || reader.prevChar != '\\'))
       {
         break;
       }
