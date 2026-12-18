@@ -424,6 +424,13 @@
         </rule>
     </pattern>
     
+    <pattern id="dpub-aria.doc-footnote.ul-list-item">
+        <rule context="h:ul[not(@role) or @role='list']/h:li">
+            <report test="@role='doc-footnote'"
+                >The "doc-footnote" role is not allowed on a list item in an unordered list with list semantics.</report>
+        </rule>
+    </pattern>
+
     <pattern id="dpub-aria.doc-endnote.deprecated">
         <rule context="h:*[@role]">
             <report test="tokenize(@role,'\s+')='doc-endnote'"
