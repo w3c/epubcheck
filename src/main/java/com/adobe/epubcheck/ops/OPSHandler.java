@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
 import org.w3c.epubcheck.constants.MIMEType;
 import org.w3c.epubcheck.core.references.Reference;
 import org.w3c.epubcheck.core.references.Reference.Type;
+import org.w3c.epubcheck.util.url.URLUtils;
 import org.xml.sax.SAXException;
 
 import com.adobe.epubcheck.api.EPUBLocation;
@@ -51,6 +52,10 @@ import net.sf.saxon.tree.util.ProcInstParser;
 
 public class OPSHandler extends XMLHandler
 {
+
+  private static final String OBJECT_URL = "object-url";
+  private static final String OBJECT_FALLBACK = "object-fallback";
+  private int epub2ObjectDepth;
 
   protected long openElements;
   protected long charsCount;
@@ -102,15 +107,72 @@ public class OPSHandler extends XMLHandler
     if (imageURL != null)
     {
       registerReference(imageURL, Reference.Type.IMAGE);
+      XMLElement image = currentElement();
+      if (epub2ObjectDepth > 0 && EpubConstants.HtmlNamespaceUri.equals(image.getNamespace())
+          && isObjectFallbackResource(imageURL, true))
+      {
+        image.setPrivateData(OBJECT_FALLBACK, true);
+      }
     }
   }
 
   protected void checkObject()
   {
-    URL objectURL = checkURL(currentElement().getAttribute("data"));
-    if (objectURL != null)
+    // EPUB 2 (OPS 2.0.1 §2.3.6): determine inline fallback at the closing tag.
+    // Resolve data now, where the element's base URI and source location apply.
+    ++epub2ObjectDepth;
+    XMLElement object = currentElement();
+    object.setPrivateData(OBJECT_URL, checkURL(object.getAttribute("data")));
+  }
+
+  private boolean isObjectFallbackResource(URL url, boolean imageOnly)
+  {
+    if (url == null || !context.container.isPresent())
     {
-      registerReference(objectURL, Reference.Type.GENERIC);
+      return false;
+    }
+    // A fragment selects part of a resource, not a separate packaged file.
+    URL resourceURL = URLUtils.normalize(URLUtils.docURL(url));
+    if (!context.container.get().contains(resourceURL))
+    {
+      return false;
+    }
+    String type = context.getMimeType(resourceURL);
+    return type != null && (OPFChecker.isBlessedImageType(type, EPUBVersion.VERSION_2)
+        || (!imageOnly && OPFChecker.isBlessedItemType(type, EPUBVersion.VERSION_2)));
+  }
+
+  private void endEpub2ObjectContent(XMLElement element, EPUBLocation start)
+  {
+    String name = element.getName();
+    XMLElement parent = element.getParent();
+    boolean hasFallback = Boolean.TRUE.equals(element.getPrivateData(OBJECT_FALLBACK));
+    if ("object".equalsIgnoreCase(name))
+    {
+      --epub2ObjectDepth;
+      URL url = (URL) element.getPrivateData(OBJECT_URL);
+      if (context.referenceRegistry.isPresent())
+      {
+        context.referenceRegistry.get().registerReference(url, Type.GENERIC, start, hasFallback);
+      }
+      if (epub2ObjectDepth > 0 && (hasFallback
+          || (element.getAttribute("classid") == null && isObjectFallbackResource(url, false))))
+      {
+        parent.setPrivateData(OBJECT_FALLBACK, true);
+      }
+    }
+    else if ("param".equals(name))
+    {
+      // Only content after the last direct param is fallback.
+      if (EpubConstants.HtmlNamespaceUri.equals(parent.getNamespace())
+          && "object".equalsIgnoreCase(parent.getName()))
+      {
+        parent.setPrivateData(OBJECT_FALLBACK, false);
+      }
+    }
+    else if (hasFallback && !"script".equals(name) && !"style".equals(name))
+    {
+      parent.setPrivateData(OBJECT_FALLBACK, true);
     }
   }
 
@@ -386,6 +448,10 @@ public class OPSHandler extends XMLHandler
 
     if (EpubConstants.HtmlNamespaceUri.equals(ns))
     {
+      if (epub2ObjectDepth > 0)
+      {
+        endEpub2ObjectContent(e, currentLocation);
+      }
 
       if ("table".equals(name))
       {
@@ -419,6 +485,18 @@ public class OPSHandler extends XMLHandler
   public void characters(char[] chars, int start, int length)
   {
     charsCount += length;
+    if (epub2ObjectDepth > 0 && EpubConstants.HtmlNamespaceUri.equals(currentElement().getNamespace()))
+    {
+      for (int i = start; i < start + length; ++i)
+      {
+        char c = chars[i];
+        if (c != ' ' && c != '\t' && c != '\r' && c != '\n')
+        {
+          currentElement().setPrivateData(OBJECT_FALLBACK, true);
+          break;
+        }
+      }
+    }
     if (textNode != null)
     {
       textNode.append(chars, start, length);
