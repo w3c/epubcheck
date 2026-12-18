@@ -48,3 +48,18 @@ Feature: EPUB 2 ▸ Open Publication Structure ▸ Full Publication Checks
   Scenario: Verify usage of Javascript in XHTML
     When checking EPUB 'ops-xhtml-script-valid'
     Then no errors or warnings are reported
+
+  ### 2.3.6: object and param Elements
+
+  Scenario: Accept intrinsic text, object, and image fallbacks in EPUB 2
+    When checking EPUB 'ops-xhtml-object-fallback-valid'
+    Then no errors or warnings are reported
+
+  Scenario: Report a foreign object without usable fallback content
+    When checking EPUB 'ops-xhtml-object-fallback-error'
+    Then the following errors are reported:
+      | RSC-032 | square.bmp |
+      | RSC-032 | square.bmp |
+      | RSC-032 | square.bmp |
+      | RSC-032 | square.bmp |
+    And no other errors or warnings are reported
