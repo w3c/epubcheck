@@ -30,6 +30,8 @@ include "./html5/common.rnc" {
 	# - the default `xsd:anyURI` datatype allows empty URIs.
 	# See also e3d3afed0852a701970c893874369f32bd10fa51
 		common.data.uri.non-empty = datatype.string.nonempty
+	# Use string literals: token literals would ignore surrounding whitespace.
+		common.attrs.dir = attribute dir { epub.data.dir.override | string "auto" }
 }
 
 # #####################################################################
@@ -86,7 +88,26 @@ include "./html5/meta.rnc" {
 				 xsd:string { pattern = "[xX]-[uU][aA]-[cC][oO][mM][pP][aA][tT][iI][bB][lL][eE]" }
 			}
 }
-include "./html5/phrase.rnc"
+# XHTML case-insensitive attributes are lowercased before validation.
+epub.data.dir.override = string "ltr" | string "rtl"
+
+include "./html5/phrase.rnc" {
+    # Like common.attrs and common.attrs.aria, but with no dir="auto".
+    # A separate Schematron rule already reports a missing bdo/@dir.
+    bdo.attrs =
+        ( common.attrs.basic
+        & common.attrs.language?
+        & common.attrs.translate?
+        & common.attrs.present
+        & common.attrs.other
+        & aria.global?
+        & common.attrs.aria?
+        & common.attrs.microdata
+        & common.attrs.rdfa
+        & its-html-attributes
+        & attribute dir { epub.data.dir.override }?
+        )
+}
 include "./html5/block.rnc"
 include "./html5/sectional.rnc"
 include "./html5/structural.rnc"
