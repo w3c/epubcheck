@@ -78,6 +78,16 @@ Feature: EPUB 3 — Content Documents — CSS
     Then error RSC-008 is reported
     And no other errors or warnings are reported
 
+  Scenario: Ignore a CSS import after a style rule (issue 1787)
+    When checking EPUB 'content-css-import-after-style-rule-valid'
+    Then no errors or warnings are reported
+
+  Scenario: Report a missing resource imported before a CSS style rule
+    When checking EPUB 'content-css-import-missing-resource-error'
+    Then error RSC-007 is reported
+    And the message contains 'missing.css'
+    And no other errors or warnings are reported
+
   #### CSS syntax
 
   Scenario: Verify valid CSS Selectors syntax
