@@ -56,6 +56,16 @@ public class SmilClock {
             .compile("(npt=)?(\\d+([.]\\d+)?)(h|min|s|ms)?");
 
     /**
+     * Returns whether the value is a SMIL 3 clock value. The legacy
+     * "npt=" prefix accepted by the constructor is not part of this syntax.
+     */
+    public static boolean isValidSmil3ClockValue(String value) {
+        String clock = value.trim();
+        return !clock.startsWith("npt=") && (timecountClockPattern.matcher(clock).matches()
+                || fullClockPattern.matcher(clock).matches() || partialClockPattern.matcher(clock).matches());
+    }
+
+    /**
      * @param s A string representation of the SMIL clock value in any accepted
      *            format
      * @throws NumberFormatException if the string is not a legal SMIL clock

@@ -64,6 +64,7 @@ import com.adobe.epubcheck.messages.LocalizedMessages;
 import com.adobe.epubcheck.messages.MessageId;
 import com.adobe.epubcheck.opf.MetadataSet.Metadata;
 import com.adobe.epubcheck.opf.ResourceCollection.Roles;
+import com.adobe.epubcheck.overlay.SmilClock;
 import com.adobe.epubcheck.util.EpubConstants;
 import com.adobe.epubcheck.util.FeatureEnum;
 import com.adobe.epubcheck.vocab.AccessibilityVocab;
@@ -156,6 +157,8 @@ public class OPFHandler30 extends OPFHandler
   private Map<String, Vocab> linkrelVocabs;
   private final Deque<MetadataSet.Builder> metadataBuilders = Lists.newLinkedList();
   private MetadataSet metadata = null;
+  private int publicationDurationCount = 0;
+  private EPUBLocation firstOverlayItemLocation = null;
   private final Deque<LinkedResources.Builder> linkedResourcesBuilders = Lists.newLinkedList();
   private LinkedResources linkedResources = null;
   private final Deque<ResourceCollection.Builder> collectionBuilders = Lists.newLinkedList();
@@ -219,6 +222,12 @@ public class OPFHandler30 extends OPFHandler
       }
       else if (name.equals("item"))
       {
+        if (firstOverlayItemLocation == null && e.getAttribute("media-overlay") != null
+            && e.getParent() != null && "manifest".equals(e.getParent().getName())
+            && EpubConstants.OpfNamespaceUri.equals(e.getParent().getNamespace()))
+        {
+          firstOverlayItemLocation = location();
+        }
         String id = e.getAttribute("id");
         OPFItem.Builder itemBuilder = itemBuilders.get(id);
         if (itemBuilder != null)
@@ -263,6 +272,12 @@ public class OPFHandler30 extends OPFHandler
     {
       if (name.equals("package"))
       {
+        if (firstOverlayItemLocation != null && publicationDurationCount != 1)
+        {
+          report.message(MessageId.RSC_005, firstOverlayItemLocation,
+              publicationDurationCount == 0 ? "global media:duration meta element not set"
+                  : "global media:duration meta element must not occur more than once");
+        }
         collections = collectionsBuilder.build();
         for (ResourceCollection collection : getCollections().getByRole(Roles.INDEX))
         {
@@ -576,6 +591,20 @@ public class OPFHandler30 extends OPFHandler
       String value = Strings.nullToEmpty((String) e.getPrivateData(TEXT)).trim();
       metadataBuilders.peekFirst().meta(e.getAttribute("id"), prop.get(),
           value, e.getAttribute("refines"));
+
+      // Use the resolved property for both its cardinality and its value syntax.
+      if (MediaOverlaysVocab.VOCAB.get(MediaOverlaysVocab.PROPERTIES.DURATION).equals(prop.get()))
+      {
+        if (collectionBuilders.isEmpty() && e.getAttribute("refines") == null)
+        {
+          publicationDurationCount++;
+        }
+        if (!SmilClock.isValidSmil3ClockValue(value))
+        {
+          report.message(MessageId.RSC_005, location(),
+              "The value of the media:duration property must be a valid SMIL3 clock value");
+        }
+      }
 
       // Primary metadata checks
       if (metadataBuilders.size() == 1)
