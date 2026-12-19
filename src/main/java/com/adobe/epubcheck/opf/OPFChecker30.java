@@ -476,7 +476,7 @@ public class OPFChecker30 extends OPFChecker
         }
       } catch (NumberFormatException e)
       {
-        return; // Abort sum check. Invalid values are reported by the schema.
+        return; // Abort sum check. Invalid values are reported when parsing metadata.
       }
     }
   }
