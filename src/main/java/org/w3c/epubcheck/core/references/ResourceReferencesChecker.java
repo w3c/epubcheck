@@ -338,7 +338,7 @@ public class ResourceReferencesChecker
     assert !resourceRegistry.getResource(reference.targetResource).isPresent();
 
     // Report references to missing local resources
-    if (!container.contains(reference.url) && !container.isRemote(reference.url))
+    if (!container.contains(reference.targetResource) && !container.isRemote(reference.url))
     {
       // only as a WARNING for 'link' references in EPUB 3
       if (version == EPUBVersion.VERSION_3 && reference.type == Reference.Type.LINK)
