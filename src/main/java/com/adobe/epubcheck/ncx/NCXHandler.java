@@ -23,9 +23,12 @@
 package com.adobe.epubcheck.ncx;
 
 import org.w3c.epubcheck.core.references.Reference;
+import org.w3c.epubcheck.util.url.URLUtils;
 
 import com.adobe.epubcheck.messages.MessageId;
+import com.adobe.epubcheck.opf.OPFItem;
 import com.adobe.epubcheck.opf.ValidationContext;
+import com.adobe.epubcheck.util.EPUBVersion;
 import com.adobe.epubcheck.util.FeatureEnum;
 import com.adobe.epubcheck.xml.handlers.XMLHandler;
 import com.adobe.epubcheck.xml.model.XMLElement;
@@ -35,6 +38,7 @@ import io.mola.galimatias.URL;
 public class NCXHandler extends XMLHandler
 {
   private static final String TEXT = "text"; 
+  private int lastSpinePosition = -1;
   String uid;
 
   public NCXHandler(ValidationContext context)
@@ -76,6 +80,15 @@ public class NCXHandler extends XMLHandler
             report.info(path, FeatureEnum.REFERENCE, srcURL.toString());
           }
           registerReference(srcURL, Reference.Type.HYPERLINK);
+          XMLElement parent = e.getParent();
+          if (context.version == EPUBVersion.VERSION_2 && parent != null
+              && ns.equals(parent.getNamespace()) && "navPoint".equals(parent.getName())
+              && context.resourceRegistry.isPresent())
+          {
+            context.resourceRegistry.get().getOPFItem(URLUtils.docURL(srcURL))
+                .filter(item -> item.isInSpine() && item.isLinear())
+                .ifPresent(this::checkSpineOrder);
+          }
         }
       }
       else if ("meta".equals(name))
@@ -87,6 +100,17 @@ public class NCXHandler extends XMLHandler
         }
       }
     }
+  }
+
+  private void checkSpineOrder(OPFItem item)
+  {
+    // Multiple navigation points can target different fragments of the same chapter.
+    int position = item.getSpinePosition();
+    if (position < lastSpinePosition)
+    {
+      report.message(MessageId.NCX_007, location(), item.getPath());
+    }
+    lastSpinePosition = position;
   }
 
   @Override

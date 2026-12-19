@@ -189,6 +189,7 @@ class DefaultSeverities implements Severities
     severities.put(MessageId.NCX_004, Severity.USAGE);
     severities.put(MessageId.NCX_005, Severity.SUPPRESSED);
     severities.put(MessageId.NCX_006, Severity.USAGE);
+    severities.put(MessageId.NCX_007, Severity.WARNING);
 
     // Obsolete features
     severities.put(MessageId.OBS_001, Severity.USAGE);

@@ -183,6 +183,7 @@ public enum MessageId implements Comparable<MessageId>
   NCX_004("NCX-004"),
   NCX_005("NCX-005"),
   NCX_006("NCX-006"),
+  NCX_007("NCX-007"),
 
   // Obsolete features
   OBS_001("OBS-001", LOCALIZED_ARG.YES),

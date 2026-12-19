@@ -61,3 +61,8 @@ Feature: EPUB 2 ▸ Navigation ▸ Full Publication Checks
     When checking EPUB 'ncx-uid-mismatch-error'
     Then error NCX-001 is reported
     And no other errors or warnings are reported
+
+  Scenario: NCX navPoints target chapters in reverse spine order (issue 717)
+    When checking EPUB 'ncx-spine-order-warning'
+    Then warning NCX-007 is reported
+    And no other errors or warnings are reported

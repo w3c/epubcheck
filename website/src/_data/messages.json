@@ -567,6 +567,11 @@
 				"code": "NCX_006",
 				"message": "Empty \"text\" label in the NCX document",
 				"severity": "usage"
+			},
+			{
+				"code": "NCX_007",
+				"message": "NCX navigation points should follow the spine order. The target \"%1$s\" precedes the previous target in the spine.",
+				"severity": "warning"
 			}
 		]
 	},
