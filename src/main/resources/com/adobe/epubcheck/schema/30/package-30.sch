@@ -239,6 +239,12 @@
         </rule>
     </pattern>
     
+    <pattern id="opf.switch.property.deprecated">
+        <rule context="opf:manifest/opf:item[@properties]">
+            <report test="tokenize(@properties, '\s+') = 'switch'">WARNING: The "switch" manifest property is deprecated.</report>
+        </rule>
+    </pattern>
+
     <!-- Rendition properties checks -->
 
     <pattern id="opf.rendition.globals">
