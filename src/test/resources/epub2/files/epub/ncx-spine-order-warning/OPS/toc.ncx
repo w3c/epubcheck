@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
+  <head>
+    <meta name="dtb:uid" content="order"/>
+    <meta name="dtb:depth" content="1"/>
+  </head>
+  <docTitle><text>Reading order</text></docTitle>
+  <navMap>
+    <navPoint id="two" playOrder="1">
+      <navLabel><text>Two</text></navLabel>
+      <content src="two.xhtml#title"/>
+    </navPoint>
+    <navPoint id="one" playOrder="2">
+      <navLabel><text>One</text></navLabel>
+      <content src="one.xhtml#title"/>
+    </navPoint>
+  </navMap>
+</ncx>
