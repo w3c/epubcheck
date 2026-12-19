@@ -21,6 +21,14 @@ Feature: EPUB 3 — Deprecated Features
     And no other errors or warnings are reported
 
 
+  @spec @xref:sec-obs-deprecated
+  Scenario: Report the deprecated manifest property once per item, not for a custom property
+    When checking file 'deprecated-switch-property-warning.opf'
+    Then warning RSC-017 is reported
+    And the message contains 'The "switch" manifest property is deprecated'
+    And no other errors or warnings are reported
+
+
   ## XHTML content documents
 
   ### switch element
