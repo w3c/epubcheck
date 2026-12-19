@@ -168,6 +168,40 @@ class CssEscape
   }
 
 
+  // CSS Syntax §4.3.7: at most six hex digits followed by one optional whitespace.
+  static int endOfHexDigits(CharSequence text, int start, int limit)
+  {
+    int i = start;
+    while (i < limit && i - start < 6 && HEXCHAR.matches(text.charAt(i)))
+    {
+      i++;
+    }
+    return i;
+  }
+
+  static int afterHexTerminator(CharSequence text, int i, int limit)
+  {
+    if (i < limit && WHITESPACE.matches(text.charAt(i)))
+    {
+      if (text.charAt(i++) == '\r' && i < limit && text.charAt(i) == '\n')
+      {
+        i++;
+      }
+    }
+    return i;
+  }
+
+  static int urlHexEscapeLength(CssReader reader) throws IOException
+  {
+    StringBuilder text = new StringBuilder();
+    for (int ch : reader.peek(8)) // six hex digits and at most CR + LF
+    {
+      if (ch == -1) break;
+      text.append((char) ch);
+    }
+    return afterHexTerminator(text, endOfHexDigits(text, 0, text.length()), text.length());
+  }
+
   /**
    * Render this escape.
    *

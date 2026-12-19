@@ -632,6 +632,57 @@ public class CssScannerTest {
 
 //	"url("{w}{string}{w}")" {return URI;}
 //	"url("{w}{url}{w}")"    {return URI;}
+	@Test
+	public void testEscapedUriFilenames() throws Exception {
+		assertUri("url(a\\26 b.png)", "a&b.png");
+		assertUri("url(\"a\\26 b.png\")", "a&b.png");
+		assertUri("url('a\\000026b.png')", "a&b.png");
+		assertUri("url(\\(fig\\).png)", "(fig).png");
+		assertUri("url(a%26b.png)", "a%26b.png");
+		assertUri("url(\\1F4DA .svg)", "📚.svg");
+		assertUri("url('\\0 \\d800 \\110000')", "\uFFFD\uFFFD\uFFFD");
+		assertUri("url(\"'quoted'.svg\")", "'quoted'.svg");
+	}
+
+	@Test
+	public void testEscapedUriDelimitersAndWhitespace() throws Exception {
+		assertUri("url('a\\'')", "a'");
+		assertUri("url(\"a\\\\\")", "a\\");
+		assertUri("url(fig\\)x) ", "fig)x");
+		assertUri("url(\\ .png\\  )", " .png ");
+		assertUri("url('a\\26\r\nb')", "a&b");
+		assertUri("url('fi\\\ng.png')", "fig.png");
+		assertUri("url()", "");
+	}
+
+	@Test
+	public void testQuotedUriHexEscapeBeforeLineFeedContinuation() throws Exception {
+		assertUri("url('a\\26\\\nb.png')", "a&b.png");
+		assertUri("url(\"a\\000026\\\nb.png\")", "a&b.png");
+	}
+
+	@Test
+	public void testQuotedUriHexEscapeBeforeOtherLineContinuations() throws Exception {
+		assertUri("url(\"a\\26\\\r\nb.png\")", "a&b.png");
+		assertUri("url('a\\26\\\rb.png')", "a&b.png");
+		assertUri("url(\"a\\26\\\fb.png\")", "a&b.png");
+	}
+
+	@Test
+	public void testUnquotedUriCannotEscapeNewline() throws Exception {
+		execScan("url(fig\\\n.png)");
+		assertEquals(1, exceptions.size());
+	}
+
+	private void assertUri(String css, String expected) throws Exception {
+		List<CssToken> tokens = stripTokens(Type.S, execScan(css));
+		assertEquals(css, 0, exceptions.size());
+		assertEquals(css, 1, tokens.size());
+		CssToken token = tokens.get(0);
+		assertEquals(css, Type.URI, token.getType());
+		assertEquals(css, expected, new CssGrammar.CssURI(token.getChars(), token.getLocation()).toUriString());
+	}
+
 //	baduri1         url\({w}([!#$%&*-\[\]-~]|{nonascii}|{escape})*{w}
 //	baduri2         url\({w}{string}{w}
 //	baduri3         url\({w}{badstring}
