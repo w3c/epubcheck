@@ -419,6 +419,12 @@ Feature: EPUB 3 — Package document
     And no other errors or warnings are reported
 
   @spec @xref:sec-manifest-elem
+  Scenario: Report a local undeclared resource only once for links to its fragments
+    When checking EPUB 'manifest-undeclared-resource-fragments-error'
+    Then error RSC-008 is reported
+    And no other errors or warnings are reported
+
+  @spec @xref:sec-manifest-elem
   Scenario: Report remote audio resources not declared in the package document
     When checking EPUB 'package-remote-audio-undeclared-error'
     Then error RSC-008 is reported
