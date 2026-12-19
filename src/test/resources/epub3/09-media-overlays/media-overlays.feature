@@ -342,6 +342,34 @@ Feature: EPUB 3 — Media Overlays
     And no other errors or warnings are reported
     
   @spec @xref:sec-mo-package-metadata
+  Scenario: Report a repeated publication duration even if its prefix or spelling differs
+    When checking file 'mediaoverlays-duration-global-repeated-error.opf'
+    Then error RSC-005 is reported
+    And the message contains "global media:duration meta element must not occur more than once"
+    And no other errors or warnings are reported
+
+  @spec @xref:sec-mo-package-metadata
+  Scenario: Allow the publication duration to use an alternative vocabulary prefix
+    When checking file 'mediaoverlays-duration-global-alias-valid.opf'
+    Then no errors or warnings are reported
+
+  @spec @xref:sec-mo-package-metadata
+  Scenario: Require a SMIL 3 clock value for both standard and aliased durations
+    When checking file 'mediaoverlays-duration-alias-clock-error.opf'
+    Then error RSC-005 is reported 2 times
+    And the message contains "must be a valid SMIL3 clock value"
+    And no other errors or warnings are reported
+
+  @spec @xref:sec-mo-package-metadata
+  Scenario: An illegal prefix declaration cannot supply the publication duration
+    When checking file 'mediaoverlays-duration-global-illegal-prefix-error.opf'
+    Then error OPF-007a is reported
+    And error OPF-028 is reported
+    And error RSC-005 is reported
+    And the message contains "global media:duration meta element not set"
+    And no other errors or warnings are reported
+
+  @spec @xref:sec-mo-package-metadata
   Scenario: the duration of each Media Overlay must be defined
     When checking file 'mediaoverlays-duration-single-not-defined-error.opf'
     Then error RSC-005 is reported
