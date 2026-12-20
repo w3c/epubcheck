@@ -45,6 +45,15 @@ Feature: EPUB 3 — Content Documents — XHTML
     Then error HTM-058 is reported
     And no other errors or warnings are reported
 
+  Scenario: Accept UTF-8 text in XHTML without an encoding declaration
+    When checking document 'encoding-default-utf8-valid.xhtml'
+    Then no errors or warnings are reported
+
+  Scenario: Report non-UTF-8 text in XHTML without an encoding declaration
+    When checking document 'encoding-default-latin1-error.xhtml'
+    Then fatal error RSC-016 is reported
+    And no other errors or warnings are reported
+
   ####  Document Title
 
   Scenario: Report empty `title` element

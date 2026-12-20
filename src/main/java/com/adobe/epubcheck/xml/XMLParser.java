@@ -26,6 +26,7 @@ import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.MalformedInputException;
 import java.nio.charset.StandardCharsets;
 
 import javax.xml.parsers.SAXParser;
@@ -43,6 +44,7 @@ import com.adobe.epubcheck.api.Report;
 import com.adobe.epubcheck.messages.MessageId;
 import com.adobe.epubcheck.opf.ValidationContext;
 import com.adobe.epubcheck.util.EPUBVersion;
+import com.adobe.epubcheck.util.Messages;
 import com.adobe.epubcheck.xml.handlers.DeclarationHandler;
 import com.adobe.epubcheck.xml.handlers.DefaultResolver;
 import com.adobe.epubcheck.xml.handlers.DelegateDefaultHandler;
@@ -128,6 +130,7 @@ public class XMLParser
 
   public void process()
   {
+    boolean checkingXhtmlUtf8 = false;
     try (InputStream in = context.resourceProvider.openStream(context.url);
         InputStream buffered = new BufferedInputStream(in))
     {
@@ -177,7 +180,11 @@ public class XMLParser
         {
           buffered.skip(3);
         }
-        source = new InputSource(new InputStreamReader(buffered, StandardCharsets.UTF_8));
+        checkingXhtmlUtf8 = context.version == EPUBVersion.VERSION_3 && MIMEType.XHTML.is(context.mimeType);
+        // A Charset-based reader would silently replace text that is not UTF-8.
+        source = new InputSource(checkingXhtmlUtf8
+            ? new InputStreamReader(buffered, StandardCharsets.UTF_8.newDecoder())
+            : new InputStreamReader(buffered, StandardCharsets.UTF_8));
       }
 
       // Set the source's system ID
@@ -197,7 +204,15 @@ public class XMLParser
       // Intentional parsing abort.
     } catch (IOException e)
     {
-      report.message(MessageId.PKG_008, EPUBLocation.of(context), context.path);
+      if (checkingXhtmlUtf8 && e instanceof MalformedInputException)
+      {
+        report.message(MessageId.RSC_016, EPUBLocation.of(context),
+            Messages.getInstance(context.locale).get("invalid_utf8_xhtml"));
+      }
+      else
+      {
+        report.message(MessageId.PKG_008, EPUBLocation.of(context), context.path);
+      }
     } catch (SAXException e)
     {
       // All errors should have already been reported by the error handler
