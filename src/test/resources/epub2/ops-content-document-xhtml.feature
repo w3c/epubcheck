@@ -129,3 +129,16 @@ Feature: EPUB 2 ▸ Open Publication Structure ▸ XHTML Document Checks
   Scenario: Verify `foreignObject` allowed outside `switch` and `body` allowed inside `foreignObject` (issues 222, 223, 20)
     When checking document 'svg-foreignObject-switch-valid.xhtml'
     Then no errors or warnings are reported
+
+  ##  2.3 Restrictions Beyond XHTML 1.1
+  ### 2.3.9 Value of align attribute
+
+  Scenario: Verify supported table alignment values
+    When checking document 'table-align-valid.xhtml'
+    Then no errors or warnings are reported
+
+  Scenario: Report character alignment on a table cell
+    When checking document 'table-align-char-error.xhtml'
+    Then error RSC-005 is reported
+    And the message contains 'value of attribute "align" is invalid'
+    And no other errors or warnings are reported

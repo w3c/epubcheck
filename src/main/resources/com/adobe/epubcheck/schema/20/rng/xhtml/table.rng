@@ -56,12 +56,12 @@ implementation. -->
   <define name="CellHAlign.attrib">
     <optional>
       <attribute name="align">
+	<!-- OPS 2.0.1, section 2.3.9 excludes character alignment. -->
 	<choice>
 	  <value>left</value>
 	  <value>center</value>
 	  <value>right</value>
 	  <value>justify</value>
-	  <value>char</value>
 	</choice>
       </attribute>
     </optional>
