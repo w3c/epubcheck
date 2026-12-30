@@ -641,6 +641,12 @@ Feature: EPUB 3 — Package document
     And no other errors or warnings are reported
 
   @spec @xref:sec-item-resource-properties
+  Scenario: Report an inline module script without the `scripted` property declared in the package document
+    When checking EPUB 'package-manifest-prop-scripted-undeclared-module-error'
+    Then error OPF-014 is reported
+    And no other errors or warnings are reported
+
+  @spec @xref:sec-item-resource-properties
   Scenario: Report a scripted document (form) without the `scripted` property declared in the package document
     When checking EPUB 'package-manifest-prop-scripted-undeclared-form-error'
     Then error OPF-014 is reported

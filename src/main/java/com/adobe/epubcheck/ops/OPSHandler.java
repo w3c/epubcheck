@@ -334,8 +334,12 @@ public class OPSHandler extends XMLHandler
 
   protected void checkScript()
   {
-    String type = currentElement().getAttribute("type");
-    if (type == null || OPFChecker.isScriptType(type))
+    XMLElement script = currentElement();
+    String type = script.getAttribute("type");
+    boolean isModule = context.version == EPUBVersion.VERSION_3
+        && EpubConstants.HtmlNamespaceUri.equals(script.getNamespace())
+        && "module".equalsIgnoreCase(type);
+    if (type == null || isModule || OPFChecker.isScriptType(type))
     {
       processJavascript();
     }
